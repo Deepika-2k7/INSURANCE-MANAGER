@@ -5,9 +5,43 @@ import { AuthedRequest } from '../middleware/auth';
 import { Notification } from '../models/Notification';
 import { AppError } from '../utils/AppError';
 import { notificationRecipientFilter } from '../services/notification.service';
+import { PushNotification, sendPushToUser } from '../services/fcm.service';
 
 const userId = (req: Parameters<RequestHandler>[0]) => (req as AuthedRequest).userId as string;
 const idSchema = z.string().refine(Types.ObjectId.isValid, 'Invalid notification id');
+
+const testPush: PushNotification = {
+  title: 'Test Push Notification',
+  body: 'Your Insurance Manager push notifications are working!',
+};
+
+type TestPushSender = typeof sendPushToUser;
+
+export function createTestPushHandler(send: TestPushSender = sendPushToUser): RequestHandler {
+  return async (req, res) => {
+    try {
+      const result = await send(userId(req), testPush);
+      if (result.sent === 0 && result.failed === 0) {
+        res.status(404).json({ success: false, message: 'No registered devices were found for this admin account.' });
+        return;
+      }
+      if (result.sent === 0) {
+        res.status(502).json({ success: false, message: 'The test push could not be delivered.' });
+        return;
+      }
+      res.status(200).json({
+        success: true,
+        message: result.failed > 0 ? 'The test push was sent to some registered devices.' : 'The test push was sent.',
+        sent: result.sent,
+        failed: result.failed,
+      });
+    } catch {
+      res.status(502).json({ success: false, message: 'The test push could not be delivered.' });
+    }
+  };
+}
+
+export const sendTestPush: RequestHandler = createTestPushHandler();
 
 export const listNotifications: RequestHandler = async (req, res) => {
   const query = z.object({

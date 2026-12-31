@@ -32,14 +32,27 @@ test('requireAdmin allows admins and rejects clients', () => {
   assert.deepEqual(responseBody, { message: 'Admin access required' });
 });
 
-test('customer and policy operations do not add admin-only role guards', () => {
-  for (const router of [customerRoutes, policyRoutes, notificationRoutes, deviceTokenRoutes] as any[]) {
+test('customer, policy, and device-token operations do not add admin-only role guards', () => {
+  for (const router of [customerRoutes, policyRoutes, deviceTokenRoutes] as any[]) {
     assert.equal(router.stack.some((layer: any) => layer.handle === requireAuth), true);
     const routeLayers = router.stack.filter((layer: any) => layer.route);
     assert.ok(routeLayers.length > 0);
     for (const layer of routeLayers) {
       assert.equal(layer.route.stack.some((handler: any) => handler.handle === requireAdmin), false);
     }
+  }
+});
+
+test('notifications require authentication and only the test-push route requires admin access', () => {
+  assert.equal(notificationRoutes.stack.some((layer: any) => layer.handle === requireAuth), true);
+  const routes = notificationRoutes.stack.filter((layer: any) => layer.route);
+  const testPush = routes.find((layer: any) => layer.route.path === '/test-push' && layer.route.methods.post);
+  const testPushRoute = testPush?.route;
+  assert.ok(testPushRoute);
+  assert.equal(testPushRoute.stack.some((handler: any) => handler.handle === requireAdmin), true);
+
+  for (const layer of routes.filter((route: any) => route !== testPush)) {
+    assert.equal(layer.route?.stack.some((handler: any) => handler.handle === requireAdmin), false);
   }
 });
 

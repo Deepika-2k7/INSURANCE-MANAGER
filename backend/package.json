@@ -10,7 +10,7 @@
     "seed": "ts-node src/scripts/seed.ts",
     "create:client": "ts-node src/scripts/createClient.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node -r ts-node/register src/utils/access.test.ts && node -r ts-node/register src/controllers/payment.controller.test.ts && node -r ts-node/register src/utils/clientAccount.test.ts && node -r ts-node/register src/controllers/auth.controller.test.ts && node -r ts-node/register src/services/notification.service.test.ts && node -r ts-node/register src/services/deviceToken.service.test.ts && node -r ts-node/register src/services/fcm.service.test.ts && node -r ts-node/register src/services/notificationDelivery.service.test.ts && node -r ts-node/register src/services/reminderScheduler.service.test.ts"
+    "test": "node -r ts-node/register src/utils/access.test.ts && node -r ts-node/register src/controllers/payment.controller.test.ts && node -r ts-node/register src/controllers/notification.controller.test.ts && node -r ts-node/register src/utils/clientAccount.test.ts && node -r ts-node/register src/controllers/auth.controller.test.ts && node -r ts-node/register src/services/notification.service.test.ts && node -r ts-node/register src/services/deviceToken.service.test.ts && node -r ts-node/register src/services/fcm.service.test.ts && node -r ts-node/register src/services/notificationDelivery.service.test.ts && node -r ts-node/register src/services/reminderScheduler.service.test.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
